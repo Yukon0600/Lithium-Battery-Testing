@@ -1,0 +1,558 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<title>锂电池超声波检测大屏</title>
+	<link rel="stylesheet" href="cs/index.css">
+	<link rel="stylesheet" href="cs/device-run-simple.css">
+    <style>
+        /* 导航容器样式：放在日期下方 */
+        .side-nav {
+            position: absolute;
+            left: 124px;
+            top: 110px;
+            z-index: 2000;
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-btn {
+            height: 54px;
+            line-height: 50px;
+            padding: 0 30px;
+            border: 2px solid #1D53C0;
+            background: rgba(31, 53, 249, 0.2);
+            color: #0089FF;
+            font-size: 26px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.3s;
+            box-shadow: 0 0 10px rgba(29, 83, 192, 0.5);
+        }
+
+        .nav-btn:hover {
+            border-color: #00F6FF;
+            color: #fff;
+            background: rgba(29, 83, 192, 0.4);
+        }
+
+        .nav-btn.active {
+            background: #1D53C0;
+            color: #fff;
+            border-color: #00F6FF;
+            box-shadow: inset 0 0 20px rgba(0, 246, 255, 0.3);
+        }
+    </style>
+	<script src="js/jquery.js"></script>
+	<script src="js/echarts.min.js"></script>
+	<script src="js/can.js"></script>
+	<script src="js/vue.js"></script>
+	<script src="js/data.js"></script>
+	<script src="js/batteryDynamic.js"></script>			
+</head>
+<body>
+	<div class="content">
+		<!-- 1. 背景动画 (全局共享) -->
+		<div id="animations">
+			<div class="animation animation1"><div class="animate1"></div><div class="animate2"></div><div class="animate3"></div></div>
+			<div class="animation animation2"><div class="animate1"></div><div class="animate2"></div><div class="animate3"></div></div>
+			<div class="animation animation3 fanzhuan"><div class="animate1"></div><div class="animate2"></div><div class="animate3"></div></div>
+			<div class="animation animation4"><div class="animate1"></div><div class="animate2"></div><div class="animate3"></div></div>
+			<div class="animation animation5 fanzhuan"><div class="animate1"></div><div class="animate2"></div><div class="animate3"></div></div>
+			<div class="animation animation6"><div class="animate1"></div><div class="animate2"></div><div class="animate3"></div></div>
+			<div class="animation animation7 fanzhuan"><div class="animate1"></div><div class="animate2"></div><div class="animate3"></div></div>
+			<div class="animation animation8"><div class="animate1"></div><div class="animate2"></div><div class="animate3"></div></div>
+			<div class="animation animation9 fanzhuan"><div class="animate1"></div><div class="animate2"></div><div class="animate3"></div></div>
+			<div class="animation animation10"><div class="animate1"></div><div class="animate2"></div><div class="animate3"></div></div>
+		</div>
+
+        <!-- 2. 全局导航按钮 -->
+        <div class="side-nav">
+            <div class="nav-btn active" onclick="switchView('main')">数据看板大屏</div>
+            <div class="nav-btn" onclick="switchView('device-cards')">设备数据卡片</div>
+        </div>
+
+		<!-- 3. 主看板视图 (将原来所有的 head, body, foot 全部放进来) -->
+		<div id="view-main">
+            <!-- 头部 -->
+			<div id="head">
+				<div class="getDate">
+					<span id="time">09:00:00</span>
+					<span id="week">星期三</span>
+					<span id="year">2025-12-19</span>
+				</div>
+				<div class="weather">
+					<span id="sky">设备正常</span>
+					<span id="temperatur">在线率 100%</span>
+					<span id="air">检测状态</span>
+					<span id="state">运行中</span>
+				</div>
+				<h1>锂电池超声波智能检测系统</h1>
+			</div>
+
+            <!-- 主体内容：这里完整保留了所有 ID -->
+			<div id="body">
+				<div class="bodyLeft rel">
+					<div class="bodyLeftTop">
+						<div class="childtitle"><h2>各区域电池检测任务数</h2></div>
+						<div class="add" onclick="Show(this,'bodyLeft',2.8,'before')">+</div>
+						<div class="dataCenter clear"><ul class="Data"></ul></div>
+						<div id="guapai" class="guapai"></div>
+						<div class="yuyue">
+							<div class="yuyuejiankong">
+								<div id="left-top-right" class="bodyLeftTopGPZB">
+									<div class="GPZB"><ul></ul><p>今日完成检测<span></span></p></div>
+									<div class="GPZB"><ul></ul><p>今日待检电池<span></span></p></div>
+									<div class="GPZB"><ul></ul><p>今日异常告警<span></span></p></div>
+								</div>
+								<div id="left-top-right-circle" class="left-top-right-circle"></div>
+							</div>
+						</div>
+					</div>
+					<div class="bodyLeftBottom rel">
+						<div class="add" onclick="Show(this,'bodyLeft',2.8,'after')">+</div>
+						<div class="bodyLeftBottomLeft">
+							<div class="childtitle"><h2>实时检测总数量</h2></div>
+							<div id="left-bottom"></div>
+						</div>
+						<div class="bodyLeftBottomRight rel">
+							<div class="childtitle"><h2>月度检测总量统计</h2></div>
+							<div class="t-right" >
+								<ul id="cp">
+									<li class="line"></li>
+									<li><span>一月</span><div><p><i></i><span></span></p></div></li>
+									<li><span>二月</span><div><p><i></i><span></span></p></div></li>
+									<li><span>三月</span><div><p><i></i><span></span></p></div></li>
+									<li><span>四月</span><div><p><i></i><span></span></p></div></li>
+									<li><span>五月</span><div><p><i></i><span></span></p></div></li>
+									<li><span>六月</span><div><p><i></i><span></span></p></div></li>
+									<li><span>七月</span><div><p class="active"><i></i><span></span></p></div></li>
+									<li><span>八月</span><div><p><i></i><span></span></p></div></li>
+									<li><span>九月</span><div><p><i></i><span></span></p></div></li>
+									<li><span>十月</span><div><p><i></i><span></span></p></div></li>	
+									<li><span>十一月</span><div><p><i></i><span></span></p></div></li>
+									<li><span>十二月</span><div><p><i></i><span></span></p></div></li>	
+								</ul>
+							</div>						
+						</div>
+					</div>
+				</div>
+
+				<div class="bodyMiddle rel">
+					<div class="bodyMiddleChild">
+						<div class="add" onclick="Show(this,'bodyMiddle',1.8,'after')">+</div>
+						<div class="childtitle"><h2>锂电池实时监测状态</h2></div>
+						<div class="mapmain">
+	                            <div class="map" id="batteryDynamicContainer" style="display: block;"></div>
+                            <div id="map2" class="map" style="display: none;"></div>
+                            <div style="display: none;"><ul id="list"></ul></div>
+						</div>
+						<div id="sun"></div>
+					</div>
+				</div>
+
+				<div class="bodyRight">
+					<div class="bodyRightTop rel">
+						<div class="childtitle"><h2>电池检测报告实时动态</h2></div>
+						<div class="navbar">
+                            <span>三元锂电池</span><span class="active">磷酸铁锂电池</span><span>锰酸锂电池</span><span>固态电池</span>
+                        </div>
+						<div class="add" onclick="Show(this,'bodyRight',2.8,'before')">+</div>
+						<div class="bodyRightTopBG">
+							<div class="default">
+								<span class="num">检测编号</span><span class="name">电池型号</span><span class="time">数量</span><span class="status">健康度</span><span>时间</span><span>结果</span>
+							</div>
+							<div class="liushuihaoul clear"><ul class="moveul"></ul></div>
+							<div class="call"><ul class="moveul"></ul></div>
+						</div>					
+					</div>
+					<div class="bodyRightBottom rel">
+						<div class="childtitle"><h2>电池健康度动态趋势</h2></div>
+						<div class="add" onclick="Show(this,'bodyRight',2.8,'after')">+</div>	
+						<div id="jiagezoushi"></div>			
+					</div>
+				</div>
+			</div>
+
+            <!-- 底部容器 -->
+			<div id="foot">
+				<div class="footparent0">
+					<div class="footChild">
+						<div class="childtitle"><h2>超声波检测设备监控</h2></div>
+						<div class="add" onclick="Show(this,'footparent0',2.8,'after')">+</div>
+						<div class="huiYuanLst">
+							<div class="yibiao" id="yibiao1"></div>	
+							<div class="huiyuan"><ul class="fangkuai"></ul><span></span><p>今日新增检测设备</p></div>
+						</div>
+						<div class="huiYuanLst">
+							<span class="ruzhustatus">(设备运行动态)</span>
+							<div class="contgundong"><ul class="moveul"></ul></div>
+						</div>
+						<div class="huiYuanLst3 huiYuanLst">
+							<div class="yibiao" id="yibiao2"></div>	
+							<div class="huiyuan"><ul class="fangkuai"></ul><span></span><p>当前设备在线数量</p></div>
+						</div>
+						<div class="huiYuanLst">
+							<div class="yibiao" id="yibiao3"></div>	
+							<div class="huiyuan"><ul class="fangkuai"></ul><span></span><p>当前设备故障告警数量</p></div>
+						</div>
+					</div>
+				</div>
+				<div class="footparent1">
+					<div class="footChild">
+						<div class="childtitle"><h2>锂电池超声波缺陷分析</h2></div>
+						<div class="add" onclick="Show(this,'footparent1',2.8,'after')">+</div>
+						<div id="jiage"></div>
+					</div>
+				</div>
+				<div class="footparent2">
+					<div class="footChild">
+						<div class="childtitle"><h2>检测任务实时监控</h2></div>
+						<div class="add" onclick="Show(this,'footparent2',2.8,'after')">+</div>
+						<div class="chengjiaoliang">
+							<div class="CJL clear"><p></p><span>三元锂电池</span><ul class="fangkuai"></ul></div>
+							<div class="CJL clear"><p></p><span>磷酸铁锂</span><ul class="fangkuai"></ul></div>
+                            <div class="CJL clear"><p></p><span>锰酸锂</span><ul class="fangkuai"></ul></div>
+							<div class="CJL clear"><p></p><span>固态</span><ul class="fangkuai"></ul></div>
+						</div>
+						<div id="CJpie"></div>	
+					</div>
+				</div>
+				<div class="footparent3">
+					<div class="footChild">
+						<div class="childtitle"><h2>检测效率实时监控</h2></div>
+						<div class="add" onclick="Show(this,'footparent3',2.8,'after')">+</div>
+						<div id="timebar"><span id="pjtime">平均检测耗时：</span><ul class="kedu clear"></ul><div class="kuang"><div class="tianchong"></div></div></div>
+						<div id="cjliang"></div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+        <!-- ====================== 设备数据卡片展示页面 ====================== -->
+        <div id="view-device-cards" style="display: none; background: url('images/beijing2.png') no-repeat; background-size: 100% 100%;">
+            <!-- 背景动画 -->
+            <div class="device-cards-bg-animation"></div>
+            
+            <!-- 头部：和数据看板大屏一样的顶部时间和天气状态 -->
+            <div id="head">
+                <div class="getDate">
+                    <span id="time2">09:00:00</span>
+                    <span id="week2">星期三</span>
+                    <span id="year2">2025-05-05</span>
+                </div>
+                <div class="weather">
+                    <span id="sky2">设备正常</span>
+                    <span id="temperatur2">在线率 100%</span>
+                    <span id="air2">检测状态</span>
+                    <span id="state2">运行中</span>
+                </div>
+                <h1>锂电池检测数据卡片</h1>
+            </div>
+
+            <!-- 筛选栏 -->
+            <div class="device-cards-filter">
+                <div class="filter-btn active" onclick="filterCards('all', this)">全部电池</div>
+                <div class="filter-btn" onclick="filterCards('normal', this)">健康良好</div>
+                <div class="filter-btn" onclick="filterCards('warning', this)">存在缺陷</div>
+                <div class="filter-btn" onclick="filterCards('error', this)">严重告警</div>
+            </div>
+
+            <!-- 卡片网格容器 -->
+            <div class="device-cards-grid" id="device-cards-container">
+                <!-- 卡片将由JavaScript动态生成 -->
+            </div>
+
+            <!-- 电池详情弹窗 -->
+            <div id="card-image-modal" class="cards-modal">
+                <div class="cards-modal-content">
+                    <span class="cards-close-btn" onclick="closeCardImageModal()">×</span>
+                    <div class="cards-modal-body">
+                        <div class="cards-modal-img-area">
+                            <img id="modal-battery-image" src="" onerror="this.style.display='none'; this.parentNode.innerHTML='<div class=\'img-placeholder\'><span>📷</span><small>图片位置</small></div>';">
+                        </div>
+                        <div class="cards-modal-info">
+                            <h2 id="modal-battery-id">电池编号</h2>
+                            <div class="info-item">
+                                <span class="info-label">电池型号：</span>
+                                <span class="info-value" id="modal-battery-type">-</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">健康度：</span>
+                                <span class="info-value" id="modal-battery-health">-</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">有无缺陷：</span>
+                                <span class="info-value" id="modal-battery-defect">-</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">缺陷位置：</span>
+                                <span class="info-value" id="modal-battery-defect-location">-</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">缺陷严重程度：</span>
+                                <span class="info-value" id="modal-battery-severity">-</span>
+                            </div>
+                            <div class="info-item suggestion">
+                                <span>处理建议：</span>
+                                <p id="modal-battery-suggestion">-</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+	<script>
+        // 核心切换逻辑：通过 View ID 彻底隐藏内容，不影响 JS 渲染
+        function switchView(viewType) {
+            // 先隐藏所有视图
+            $("#view-main").hide();
+            $("#view-device-cards").hide();
+            
+            // 移除所有导航按钮的active类
+            $(".nav-btn").removeClass("active");
+            
+            if (viewType === 'main') {
+                $("#view-main").show();
+                $(".nav-btn").eq(0).addClass("active");
+                window.dispatchEvent(new Event('resize')); 
+            } else if (viewType === 'device-cards') {
+                $("#view-device-cards").show();
+                $(".nav-btn").eq(1).addClass("active");
+                generateCardParticles();
+                renderDeviceCards();
+
+                // ★ 设备数据卡片页面：同步更新顶部时间和天气状态
+                updateDeviceCardsTime();
+                // 每秒更新一次时间
+                if (window._deviceCardsTimer) clearInterval(window._deviceCardsTimer);
+                window._deviceCardsTimer = setInterval(updateDeviceCardsTime, 1000);
+            } else {
+                // 离开卡片页面时清除定时器
+                if (window._deviceCardsTimer) clearInterval(window._deviceCardsTimer);
+            }
+        }
+
+        // ★ 更新设备数据卡片页面的时间和天气状态（与大屏一致）
+        function updateDeviceCardsTime() {
+            var now = new Date();
+            var hh = String(now.getHours()).padStart(2, '0');
+            var mm = String(now.getMinutes()).padStart(2, '0');
+            var ss = String(now.getSeconds()).padStart(2, '0');
+            var year = now.getFullYear();
+            var month = String(now.getMonth() + 1).padStart(2, '0');
+            var day = String(now.getDate()).padStart(2, '0');
+            var weeks = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+            var week = weeks[now.getDay()];
+
+            $("#time2").text(hh + ':' + mm + ':' + ss);
+            $("#week2").text(week);
+            $("#year2").text(year + '-' + month + '-' + day);
+
+            // 天气状态（与大屏保持一致，可根据实际需求修改）
+            $("#sky2").text("设备正常");
+            $("#temperatur2").text("在线率 100%");
+            $("#air2").text("检测状态");
+            $("#state2").text("运行中");
+        }
+
+        // ===================== 设备卡片页面相关函数 =====================
+        var deviceCardsData = [];
+        // ★ 弹窗图片路径（全局变量，供 showCardImageModal 使用）
+        var modalImagePaths = [
+            'images/battery_docs/锂电池电解液泄露_超声转相控阵_超美化.png',
+            'images/battery_docs/锂电池鼓包检测_超声相控阵_超美化版.png',
+            'images/battery_docs/锂电池极耳虚焊_超声转相控阵_超美化.png',
+            'images/battery_docs/锂电池极片错位检测_超声相控阵_超美化版.png',
+            'images/battery_docs/锂电池极片褶皱检测报告_美化版.png',
+            'images/battery_docs/锂电池内部短路检测_超声相控阵_超美化版.png',
+            'images/battery_docs/锂电池析锂检测_超声相控阵_超美化版.png',
+            'images/battery_docs/锂电池正常电芯_超声转相控阵_超美化.png',
+            'images/battery_docs/锂电池自放电放大异常_超声转相控阵_超美化.png',
+            'images/battery_docs/锂电池电解液泄露_超声转相控阵_超美化.png',
+            'images/battery_docs/锂电池鼓包检测_超声相控阵_超美化版.png',
+            'images/battery_docs/锂电池极耳虚焊_超声转相控阵_超美化.png'
+        ];
+        
+        // 生成电池卡片数据
+        function generateDeviceCardsData() {
+            deviceCardsData = [];
+            var statuses = ['normal', 'warning', 'error'];
+            var statusText = {'normal': '健康良好', 'warning': '存在缺陷', 'error': '严重告警'};
+            var batteryTypes = ['三元锂电池', '磷酸铁锂电池', '锰酸锂电池', '固态锂电池', '钛酸锂电池'];
+            // ★ 在此处修改每张卡片对应的本地图片路径 ★
+            var imagePaths = [
+                'images/car.png',
+                'images/car.png',
+                'images/car.png',
+                'images/car.png',
+                'images/car.png',
+                'images/car.png',
+                'images/car.png',
+                'images/car.png',
+                'images/car.png',
+                'images/car.png',
+                'images/car.png',
+                'images/car.png'
+            ];
+            var defectLocations = {
+                'normal': '无',
+                'warning': ['正极片', '负极片', '隔膜', '电解液', '集流体'][Math.floor(Math.random() * 5)],
+                'error': ['正极片裂纹', '隔膜穿孔', '电解液泄漏', '内部短路', '极片脱落'][Math.floor(Math.random() * 5)]
+            };
+            var suggestions = {
+                'normal': '电池状态良好，建议继续保持定期检测，注意充电温度控制。',
+                'warning': '检测到轻微缺陷，建议降低充放电倍率，安排近期复查。',
+                'error': '⚠️ 检测到严重缺陷！请立即停止使用，进行更换处理！'
+            };
+            
+            for (var i = 0; i < 12; i++) {
+                var status = statuses[Math.floor(Math.random() * 3)];
+                var health = status === 'normal' ? (80 + Math.floor(Math.random() * 21)) : 
+                            status === 'warning' ? (50 + Math.floor(Math.random() * 30)) : 
+                            (10 + Math.floor(Math.random() * 40));
+                var severity = status === 'normal' ? '无' : 
+                              status === 'warning' ? '轻微' : '严重';
+                deviceCardsData.push({
+                    id: 'BAT-2025-' + (1000 + i),
+                    type: batteryTypes[Math.floor(Math.random() * batteryTypes.length)],
+                    status: status,
+                    statusText: statusText[status],
+                    health: health,
+                    healthColor: health >= 80 ? '#3BF88F' : (health >= 50 ? '#fbed14' : '#fb1414'),
+                    hasDefect: status !== 'normal',
+                    defectText: status === 'normal' ? '无' : '有',
+                    defectLocation: defectLocations[status],
+                    severity: severity,
+                    severityColor: status === 'normal' ? '#3BF88F' : (status === 'warning' ? '#fbed14' : '#fb1414'),
+                    suggestion: suggestions[status],
+                    imagePath: imagePaths[i]   // ★ 每张卡片对应一张图片
+                });
+            }
+        }
+
+        // 渲染电池卡片
+        function renderDeviceCards(filter = 'all') {
+            var container = $('#device-cards-container');
+            container.empty();
+            
+            var filteredData = filter === 'all' ? deviceCardsData : 
+                              deviceCardsData.filter(function(item) {
+                                  return item.status === filter;
+                              });
+            
+            filteredData.forEach(function(item) {
+                var statusClass = '';
+                if (item.status === 'normal') statusClass = 'status-normal';
+                else if (item.status === 'warning') statusClass = 'status-warning';
+                else if (item.status === 'error') statusClass = 'status-error';
+                
+                var card = `
+                    <div class="device-data-card ${statusClass}" onclick="showCardImageModal('${item.id}')">
+                        <div class="card-header">
+                            <div class="card-title">${item.id}</div>
+                            <div class="card-status ${statusClass}">${item.statusText}</div>
+                        </div>
+                        <!-- ★ 卡片图片区域（每张卡片对应一张图） -->
+                        <div class="card-image-preview">
+                            <img src="${item.imagePath}" onerror="this.style.display='none'; this.parentNode.innerHTML='<div class=\'img-placeholder\'><span>📷</span><small>图片位置</small></div>';">
+                        </div>
+                        <div class="card-info">
+                            <div class="info-row">
+                                <span class="info-label">电池型号：</span>
+                                <span class="info-value">${item.type}</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">健康度：</span>
+                                <span class="info-value" style="color:${item.healthColor}">${item.health}%</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">有无缺陷：</span>
+                                <span class="info-value">${item.defectText}</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">严重程度：</span>
+                                <span class="info-value" style="color:${item.severityColor}">${item.severity}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.append(card);
+            });
+        }
+
+        // 筛选卡片
+        function filterCards(filter, btn) {
+            $('.device-cards-filter .filter-btn').removeClass('active');
+            $(btn).addClass('active');
+            renderDeviceCards(filter);
+        }
+
+        // 显示电池详情弹窗
+        window.showCardImageModal = function(id) {
+            var battery = deviceCardsData.find(function(x) { return x.id === id; });
+            if (!battery) return;
+            
+            // ★ 设置弹窗图片（根据卡片索引获取对应图片）
+            var batteryIndex = deviceCardsData.indexOf(battery);
+            $('#modal-battery-image').attr('src', modalImagePaths[batteryIndex]);
+            
+            $('#modal-battery-id').text(battery.id);
+            $('#modal-battery-type').text(battery.type);
+            $('#modal-battery-health').text(battery.health + '%').css('color', battery.healthColor);
+            $('#modal-battery-defect').text(battery.defectText);
+            $('#modal-battery-defect-location').text(battery.defectLocation);
+            $('#modal-battery-severity').text(battery.severity).css('color', battery.severityColor);
+            $('#modal-battery-suggestion').text(battery.suggestion);
+            
+            $('#card-image-modal').fadeIn(300);
+        };
+
+        // 关闭图片详情弹窗
+        window.closeCardImageModal = function() {
+            $('#card-image-modal').fadeOut(300);
+        };
+
+        // 生成卡片页面背景粒子
+        window.generateCardParticles = function() {
+            var container = $('.device-cards-bg-animation');
+            container.empty();
+            for (var i = 0; i < 25; i++) {
+                var particle = $('<div class="particle"></div>');
+                particle.css({
+                    'left': Math.random() * 100 + '%',
+                    'animation-delay': Math.random() * 6 + 's',
+                    'animation-duration': (4 + Math.random() * 4) + 's'
+                });
+                container.append(particle);
+            }
+        };
+        
+        // 初始化卡片数据
+        generateDeviceCardsData();
+        
+        // 点击弹窗背景关闭弹窗
+        $(document).on('click', '#card-image-modal', function(e) {
+            if ($(e.target).is('#card-image-modal')) {
+                closeCardImageModal();
+            }
+        });
+    </script>
+
+	<script src="js/index.js"></script>
+	<script>
+        // 初始化数据看板大屏：中间图片/车辆监控
+        $(document).ready(function() {
+            if (typeof DynamicBattery !== 'undefined') {
+                var carMonitor = new DynamicBattery({
+                    containerId: 'batteryDynamicContainer',
+                    imagePath: 'images/car.png'
+                });
+            }
+        });
+    </script>
+</body>
+</html>
+

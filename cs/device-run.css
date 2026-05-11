@@ -1,0 +1,134 @@
+/* 页面容器：复用数据看板背景（关键：和数据看板用相同的背景样式） */
+.page-container {
+  width: 100%;
+  min-height: 100vh;
+  /* 以下为数据看板同款背景样式（请替换为实际背景值） */
+  background: #f5f7fa url("./bg-dashboard.png") repeat-y top center;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+/* 头部/底部：保持原有样式不变（仅继承公共样式） */
+.page-header, .page-footer {
+  margin-bottom: 20px;
+  padding: 10px 0;
+  border-bottom: 1px solid #e6e9ed;
+}
+
+/* 主体布局：左侧图片区 + 右侧卡片区 */
+.page-main {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+/* 设备图片预留区（原车辆图片位置） */
+.device-img-area {
+  width: 300px; /* 可根据需求调整宽度 */
+  height: 400px; /* 可根据需求调整高度 */
+  border: 1px dashed #ccc;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+}
+.img-placeholder p {
+  font-size: 18px;
+  color: #666;
+  margin-bottom: 8px;
+}
+.img-placeholder small {
+  color: #999;
+}
+
+/* 设备卡片列表（原表格位置） */
+.device-card-list {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+/* 设备卡片样式 */
+.device-card {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  padding: 16px;
+  box-sizing: border-box;
+}
+.device-card .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #f0f2f5;
+}
+.device-card .card-header h3 {
+  font-size: 16px;
+  color: #333;
+  margin: 0;
+}
+/* 状态标签 */
+.status {
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+.status.normal {
+  background: #e8f5e9;
+  color: #4caf50;
+}
+.status.warning {
+  background: #fff8e1;
+  color: #ff9800;
+}
+
+/* 卡片内容区 */
+.card-body {
+  margin-bottom: 12px;
+}
+.info-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px solid #f8f9fa;
+}
+.info-item label {
+  color: #666;
+  font-size: 14px;
+}
+.info-item span {
+  color: #333;
+  font-weight: 500;
+}
+
+/* 卡片底部 */
+.card-footer {
+  text-align: right;
+}
+.btn-sm {
+  padding: 4px 8px;
+  font-size: 12px;
+  border: none;
+  border-radius: 4px;
+  background: #1890ff;
+  color: #fff;
+  cursor: pointer;
+}
+.btn-sm:hover {
+  background: #40a9ff;
+}
+
+/* 响应式适配 */
+@media (max-width: 768px) {
+  .page-main {
+    flex-direction: column;
+  }
+  .device-img-area {
+    width: 100%;
+  }
+}

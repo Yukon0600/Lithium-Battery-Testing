@@ -1,0 +1,183 @@
+/* 设备运行页样式 - 简化版 */
+
+/* 页面背景 */
+#view-device {
+    background-color: #000814;
+    position: relative;
+    overflow: hidden;
+}
+
+/* 主体布局 - 三列 */
+.device-page-layout {
+    width: 100%;
+    height: calc(100% - 180px);
+    margin-top: 20px;
+    display: flex;
+    gap: 20px;
+    padding: 0 20px;
+    box-sizing: border-box;
+}
+
+/* 左侧占位 25% */
+.device-left-placeholder {
+    width: 25%;
+}
+
+/* 中间设备图片 30% */
+.device-img-section {
+    width: 30%;
+    height: 100%;
+    background-color: rgba(0, 20, 50, 0.8);
+    border: 1px solid rgba(0, 246, 255, 0.3);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #00F6FF;
+    font-size: 24px;
+    flex-shrink: 0;
+}
+
+/* 右侧卡片容器 45% - 2列 */
+.device-card-wrapper {
+    width: 45%;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    overflow-y: auto;
+    padding-right: 10px;
+}
+
+/* 设备卡片 */
+.battery-card {
+    background-color: rgba(13, 27, 53, 0.9);
+    border: 1px solid rgba(0, 246, 255, 0.2);
+    border-radius: 8px;
+    padding: 24px;
+    color: #fff;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.battery-card:hover {
+    border-color: #00F6FF;
+    background-color: rgba(13, 27, 53, 0.95);
+}
+
+.bt-id {
+    font-size: 20px;
+    font-weight: bold;
+    color: #00F6FF;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(0, 246, 255, 0.2);
+}
+
+.bt-row {
+    font-size: 16px;
+    line-height: 2;
+    color: #dbeaff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.bt-label {
+    color: #a4c2ff;
+}
+
+.bt-val {
+    color: #fff;
+    font-weight: 500;
+}
+
+.status-tag {
+    padding: 4px 12px;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.status-normal {
+    background-color: rgba(59, 248, 143, 0.15);
+    color: #3BF88F;
+    border: 1px solid rgba(59, 248, 143, 0.3);
+}
+
+.status-standby {
+    background-color: rgba(0, 137, 255, 0.15);
+    color: #0089FF;
+    border: 1px solid rgba(0, 137, 255, 0.3);
+}
+
+.status-error {
+    background-color: rgba(255, 77, 77, 0.15);
+    color: #FF4D4D;
+    border: 1px solid rgba(255, 77, 77, 0.3);
+}
+
+/* 筛选栏 */
+.device-filter-bar {
+    display: flex;
+    gap: 20px;
+    padding: 0 20px;
+    margin: 20px 0;
+    justify-content: center;
+}
+
+.filter-item {
+    padding: 14px 36px;
+    background-color: rgba(0, 20, 50, 0.6);
+    border: 1px solid rgba(0, 246, 255, 0.2);
+    border-radius: 4px;
+    color: #a4c2ff;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.filter-item:hover {
+    background-color: rgba(0, 246, 255, 0.1);
+    color: #00F6FF;
+    border-color: rgba(0, 246, 255, 0.5);
+}
+
+.filter-item.active {
+    background-color: rgba(29, 83, 192, 0.4);
+    color: #00F6FF;
+    border-color: #00F6FF;
+}
+
+/* 弹窗 */
+.glass-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 5, 15, 0.85);
+    display: none;
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-content {
+    width: 750px;
+    background-color: rgba(13, 27, 53, 0.98);
+    border: 1px solid #00F6FF;
+    border-radius: 12px;
+    padding: 30px;
+    position: relative;
+    color: #fff;
+}
+
+.close-btn {
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    font-size: 30px;
+    color: #00F6FF;
+    cursor: pointer;
+}
