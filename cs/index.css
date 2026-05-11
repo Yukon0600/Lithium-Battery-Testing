@@ -961,7 +961,7 @@ text{ font-size:18px; display:inline-block;}
 }
 
 .card-title {
-    font-size: 38px;         /* ←← 卡片标题字号（原28px） */
+    font-size: 44px;         /* ←← 卡片标题字号（原28px） */
     color: #fff;
     font-weight: bold;
 }
@@ -969,7 +969,7 @@ text{ font-size:18px; display:inline-block;}
 .card-status {
     padding: 6px 18px;
     border-radius: 20px;
-    font-size: 24px;         /* ←← 状态标签字号（原18px） */
+    font-size: 28px;         /* ←← 状态标签字号（原18px） */
     font-weight: bold;
 }
 
@@ -1063,18 +1063,18 @@ text{ font-size:18px; display:inline-block;}
     display: flex;
     justify-content: space-between;
     margin-bottom: 10px;
-    font-size: 24px;       /* ←← 卡片每行字号（原20px） */
+    font-size: 28px;       /* ←← 卡片每行字号（原20px） */
 }
 
 .info-label {
     color: #8da4d8;
-    font-size: 24px;       /* ←← 标签字号（新增） */
+    font-size: 28px;       /* ←← 标签字号（新增） */
 }
 
 .info-value {
     color: #fff;
     font-weight: bold;
-    font-size: 26px;       /* ←← 数值字号（新增） */
+    font-size: 32px;       /* ←← 数值字号（新增） */
 }
 
 /* ===================== 图片详情弹窗样式 ===================== */
@@ -1095,8 +1095,8 @@ text{ font-size:18px; display:inline-block;}
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    width: 1800px;
-    max-height: 1100px;
+    width: 2400px;
+    max-height: 1400px;
     background: rgba(6, 12, 30, 0.95);
     border: 4px solid #1D53C0;
     border-radius: 20px;
@@ -1125,8 +1125,8 @@ text{ font-size:18px; display:inline-block;}
 }
 
 .cards-modal-img-area {
-    width: 600px;
-    height: 500px;
+    width: 900px;
+    height: 650px;
     border: 2px solid rgba(0, 246, 255, 0.3);
     border-radius: 10px;
     display: flex;
@@ -1156,7 +1156,7 @@ text{ font-size:18px; display:inline-block;}
 .cards-modal-info {
     flex: 1;
     color: #fff;
-    font-size: 32px;       /* ←← 弹窗信息字号（原28px）*/
+    font-size: 36px;       /* ←← 弹窗信息字号（原28px）*/
     line-height: 2;
 }
 
@@ -1232,3 +1232,162 @@ text{ font-size:18px; display:inline-block;}
 }
 
 
+
+/* ===================== 设备卡片页面：背景旋转动画 ===================== */
+#animations-device {
+    position: absolute;
+    width: 3840px;
+    height: 2160px;
+    overflow: hidden;
+    z-index: 1;
+    pointer-events: none;
+    top: 0;
+    left: 0;
+}
+
+/* ===================== 设备卡片页面：4列网格布局 ===================== */
+.device-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 30px;
+    padding: 0 80px;
+    position: relative;
+    z-index: 10;
+    height: 1650px;
+    overflow-y: auto;
+    align-content: start;
+}
+
+/* 滚动条风格 */
+.device-cards-grid::-webkit-scrollbar { width: 8px; }
+.device-cards-grid::-webkit-scrollbar-thumb {
+    background: rgba(0, 246, 255, 0.3);
+    border-radius: 4px;
+}
+
+/* ===================== 设备卡片页面：卡片尺寸适配4列 ===================== */
+.device-data-card {
+    height: 540px;
+}
+
+.card-image-preview {
+    height: 160px;
+}
+
+/* 确保 head 和筛选栏在动画之上 */
+#view-device-cards #head {
+    position: relative;
+    z-index: 10;
+}
+
+.device-cards-filter {
+    position: relative;
+    z-index: 10;
+}
+
+
+/* ===================== 统计面板样式 ===================== */
+.device-stats-row {
+    display: flex;
+    gap: 40px;
+    padding: 0 80px 30px;
+    position: relative;
+    z-index: 10;
+}
+
+.device-stats-row .stat-card {
+    flex: 1;
+    text-align: center;
+    padding: 20px 10px;
+    background: rgba(31, 53, 249, 0.15);
+    border: 2px solid rgba(29, 83, 192, 0.5);
+    border-radius: 8px;
+    cursor: default;
+    transition: all 0.3s;
+}
+
+.device-stats-row .stat-card:hover {
+    border-color: #00F6FF;
+    box-shadow: 0 0 20px rgba(0, 246, 255, 0.2);
+    transform: translateY(-3px);
+}
+
+/* 环形图容器 */
+.stat-ring-wrap {
+    position: relative;
+    width: 140px;
+    height: 140px;
+    margin: 0 auto 5px;
+}
+
+.stat-ring-wrap svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+}
+
+/* 底环 */
+.ring-bg {
+    fill: none;
+    stroke: rgba(0, 246, 255, 0.1);
+    stroke-width: 8;
+}
+
+/* 数据环 */
+.ring-fill {
+    fill: none;
+    stroke: #3BF88F;
+    stroke-width: 8;
+    stroke-linecap: round;
+    stroke-dasharray: 352;
+    stroke-dashoffset: 352;
+    transition: stroke-dashoffset 0.8s ease, stroke 0.5s;
+    filter: drop-shadow(0 0 6px rgba(59, 248, 143, 0.6));
+}
+
+.ring-alert {
+    filter: drop-shadow(0 0 6px rgba(251, 237, 20, 0.6));
+}
+
+/* 环形中心数字 */
+.stat-num {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 40px;
+    font-weight: bold;
+    color: #00F6FF;
+    font-family: "Consolas", "Monaco", monospace;
+    transition: color 0.5s;
+    line-height: 1;
+}
+
+.device-stats-row .stat-card p {
+    font-size: 28px;
+    color: #8da4d8;
+    margin-top: 4px;
+}
+
+/* ===================== 弹窗弹簧阻尼动画 ===================== */
+@keyframes springIn {
+    0%   { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
+    50%  { transform: translate(-50%, -50%) scale(1.08); opacity: 1; }
+    70%  { transform: translate(-50%, -50%) scale(0.95); }
+    85%  { transform: translate(-50%, -50%) scale(1.02); }
+    100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
+
+@keyframes springOut {
+    0%   { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    30%  { transform: translate(-50%, -50%) scale(1.05); }
+    100% { transform: translate(-50%, -50%) scale(0.2); opacity: 0; }
+}
+
+.cards-modal.spring-in .cards-modal-content {
+    animation: springIn 0.55s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+.cards-modal.spring-out .cards-modal-content {
+    animation: springOut 0.35s ease-in forwards;
+}

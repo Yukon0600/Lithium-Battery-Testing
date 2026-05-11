@@ -236,6 +236,19 @@
             <div class="device-cards-bg-animation"></div>
             
             <!-- 头部：和数据看板大屏一样的顶部时间和天气状态 -->
+            <!-- ★ 背景旋转动画（与数据看板大屏一致） -->
+            <div id="animations-device">
+                <div class="animation animation1"><div class="animate1"></div><div class="animate2"></div><div class="animate3"></div></div>
+                <div class="animation animation2"><div class="animate1"></div><div class="animate2"></div><div class="animate3"></div></div>
+                <div class="animation animation3 fanzhuan"><div class="animate1"></div><div class="animate2"></div><div class="animate3"></div></div>
+                <div class="animation animation4"><div class="animate1"></div><div class="animate2"></div><div class="animate3"></div></div>
+                <div class="animation animation5 fanzhuan"><div class="animate1"></div><div class="animate2"></div><div class="animate3"></div></div>
+                <div class="animation animation6"><div class="animate1"></div><div class="animate2"></div><div class="animate3"></div></div>
+                <div class="animation animation7 fanzhuan"><div class="animate1"></div><div class="animate2"></div><div class="animate3"></div></div>
+                <div class="animation animation8"><div class="animate1"></div><div class="animate2"></div><div class="animate3"></div></div>
+                <div class="animation animation9 fanzhuan"><div class="animate1"></div><div class="animate2"></div><div class="animate3"></div></div>
+                <div class="animation animation10"><div class="animate1"></div><div class="animate2"></div><div class="animate3"></div></div>
+            </div>
             <div id="head">
                 <div class="getDate">
                     <span id="time2">09:00:00</span>
@@ -259,6 +272,50 @@
                 <div class="filter-btn" onclick="filterCards('error', this)">严重告警</div>
             </div>
 
+
+            <!-- ★ 数据统计面板 -->
+            <div class="device-stats-row">
+                <div class="stat-card">
+                    <div class="stat-ring-wrap">
+                        <svg viewBox="0 0 140 140">
+                            <circle class="ring-bg" cx="70" cy="70" r="56"/>
+                            <circle class="ring-fill" cx="70" cy="70" r="56" id="ring-total"/>
+                        </svg>
+                        <span class="stat-num" id="stat-total">128</span>
+                    </div>
+                    <p>检测设备总数</p>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-ring-wrap">
+                        <svg viewBox="0 0 140 140">
+                            <circle class="ring-bg" cx="70" cy="70" r="56"/>
+                            <circle class="ring-fill" cx="70" cy="70" r="56" id="ring-testing"/>
+                        </svg>
+                        <span class="stat-num" id="stat-testing">36</span>
+                    </div>
+                    <p>当前检测中</p>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-ring-wrap">
+                        <svg viewBox="0 0 140 140">
+                            <circle class="ring-bg" cx="70" cy="70" r="56"/>
+                            <circle class="ring-fill" cx="70" cy="70" r="56" id="ring-done"/>
+                        </svg>
+                        <span class="stat-num" id="stat-done">89</span>
+                    </div>
+                    <p>今日完成检测</p>
+                </div>
+                <div class="stat-card alert-card">
+                    <div class="stat-ring-wrap">
+                        <svg viewBox="0 0 140 140">
+                            <circle class="ring-bg" cx="70" cy="70" r="56"/>
+                            <circle class="ring-fill ring-alert" cx="70" cy="70" r="56" id="ring-alert"/>
+                        </svg>
+                        <span class="stat-num" id="stat-alert">3</span>
+                    </div>
+                    <p>异常告警</p>
+                </div>
+            </div>
             <!-- 卡片网格容器 -->
             <div class="device-cards-grid" id="device-cards-container">
                 <!-- 卡片将由JavaScript动态生成 -->
@@ -270,7 +327,7 @@
                     <span class="cards-close-btn" onclick="closeCardImageModal()">×</span>
                     <div class="cards-modal-body">
                         <div class="cards-modal-img-area">
-                            <img id="modal-battery-image" src="" onerror="this.style.display='none'; this.parentNode.innerHTML='<div class=\'img-placeholder\'><span>📷</span><small>图片位置</small></div>';">
+                            <img id="modal-battery-image" style="max-width:100%;max-height:100%;object-fit:contain;">
                         </div>
                         <div class="cards-modal-info">
                             <h2 id="modal-battery-id">电池编号</h2>
@@ -329,9 +386,11 @@
                 // 每秒更新一次时间
                 if (window._deviceCardsTimer) clearInterval(window._deviceCardsTimer);
                 window._deviceCardsTimer = setInterval(updateDeviceCardsTime, 1000);
+                if (window._statsTimer) clearInterval(window._statsTimer);
+                window._statsTimer = setInterval(updateStats, 3000);
             } else {
-                // 离开卡片页面时清除定时器
                 if (window._deviceCardsTimer) clearInterval(window._deviceCardsTimer);
+                if (window._statsTimer) clearInterval(window._statsTimer);
             }
         }
 
@@ -507,12 +566,15 @@
             $('#modal-battery-severity').text(battery.severity).css('color', battery.severityColor);
             $('#modal-battery-suggestion').text(battery.suggestion);
             
-            $('#card-image-modal').fadeIn(300);
+            $("#card-image-modal").css("display", "flex").removeClass("spring-out").addClass("spring-in");
         };
 
         // 关闭图片详情弹窗
         window.closeCardImageModal = function() {
-            $('#card-image-modal').fadeOut(300);
+            $("#card-image-modal").removeClass("spring-in").addClass("spring-out");
+            setTimeout(function() {
+                $("#card-image-modal").css("display", "none").removeClass("spring-out");
+            }, 350);
         };
 
         // 生成卡片页面背景粒子
@@ -530,8 +592,40 @@
             }
         };
         
+
+        // ★ 统计面板数据刷新
+        var statsData = { total: 128, testing: 36, done: 89, alert: 3 };
+        function updateStats() {
+            statsData.testing = 30 + Math.floor(Math.random() * 15);
+            statsData.done = 80 + Math.floor(Math.random() * 20);
+            statsData.alert = Math.floor(Math.random() * 8);
+            statsData.total = statsData.testing + statsData.done + 50 + Math.floor(Math.random() * 20);
+            $("#stat-total").text(statsData.total);
+            $("#stat-testing").text(statsData.testing);
+            $("#stat-done").text(statsData.done);
+            $("#stat-alert").text(statsData.alert);
+            var C = 2 * Math.PI * 56;
+            function setRing(id, val, max, color) {
+                var pct = Math.min(val / max, 1);
+                var offset = C * (1 - pct);
+                var el = document.getElementById(id);
+                if (el) {
+                    el.style.strokeDasharray = C;
+                    el.style.strokeDashoffset = offset;
+                    el.style.stroke = color;
+                }
+            }
+            setRing("ring-total", statsData.total, 200, "#3BF88F");
+            setRing("ring-testing", statsData.testing, 50, "#00C8FF");
+            setRing("ring-done", statsData.done, 100, "#3BF88F");
+            var alertColor = statsData.alert >= 5 ? "#fb1414" : (statsData.alert >= 3 ? "#fbed14" : "#3BF88F");
+            setRing("ring-alert", statsData.alert, 10, alertColor);
+            $("#stat-alert").css("color", alertColor);
+        }
         // 初始化卡片数据
         generateDeviceCardsData();
+        updateStats();
+        window._statsTimer = setInterval(updateStats, 3000);
         
         // 点击弹窗背景关闭弹窗
         $(document).on('click', '#card-image-modal', function(e) {
